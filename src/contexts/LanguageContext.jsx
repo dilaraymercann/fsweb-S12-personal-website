@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import translations from '../data/data.json';
 
 
@@ -8,6 +8,10 @@ export const LanguageProvider = ({ children }) => {
     const [language, setLanguage] = useState(
         localStorage.getItem('language') || 'en'
     );
+
+    useEffect(() => {
+        document.documentElement.lang = language;
+    }, [language]);
 
     const headerTranslations = translations.header[language];
     const skillTranslations = translations.skills[language];

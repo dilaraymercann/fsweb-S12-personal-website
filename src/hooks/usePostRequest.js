@@ -5,9 +5,8 @@ import { toast } from 'react-toastify';
 const usePostRequest = (url) => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    const postData = async (data, onSuccess) => {
+    
+    const postData = async (data, onSuccess, messages = {}) => {
         setLoading(true);
         try {
             const response = await axios.post(url, data, {
@@ -16,11 +15,10 @@ const usePostRequest = (url) => {
                 }
             });
             setData(response.data);
-            toast.success('Mesajınız başarıyla gönderildi!');
+            toast.success(messages.success ?? 'Mesajınız başarıyla gönderildi!');
             onSuccess && onSuccess();
-        } catch (err) {
-            setError(err);
-            toast.error('Bir hata oluştu, tekrar deneyin.');
+        } catch {
+            toast.error(messages.error ?? 'Bir hata oluştu, tekrar deneyin.');
         } finally {
             setLoading(false);
         }

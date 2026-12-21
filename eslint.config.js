@@ -26,4 +26,13 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['**/*.test.{js,jsx}', 'src/setupTests.js'],
+    languageOptions: { globals: { ...globals.vitest, ...globals.node } },
+  },
+  {
+    // context files export a provider and its hook together
+    files: ['src/contexts/*.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

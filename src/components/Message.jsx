@@ -14,16 +14,20 @@ import { useLanguage } from '../contexts/LanguageContext';
 import MessageHistory from './MessageHistory';
 
 const Message = () => {
-    const { handleSend, open, setOpen, messages, historyOpen, setHistoryOpen } = useMessage();
-    const { loading, error, postData } = usePostRequest('https://reqres.in/api/workintech');
+    const { handleSend, open, setOpen, messages, setHistoryOpen } = useMessage();
+    const { loading, postData } = usePostRequest('https://reqres.in/api/workintech');
     const { register, handleSubmit, formState: { errors }, reset } = useForm();
-    const { messageTranslations } = useLanguage();
+    const { messageTranslations, language } = useLanguage();
+    const t = (trText, enText) => (language === 'en' ? enText : trText);
 
     const onSubmit = (data) => {
         postData(data, () => {
             handleSend(data);
             setOpen(false);
             setTimeout(() => reset(), 300);
+        }, {
+            success: t('Mesajınız başarıyla gönderildi!', 'Your message was sent!'),
+            error: t('Bir hata oluştu, tekrar deneyin.', 'Something went wrong, please try again.'),
         });
     };
 
@@ -34,6 +38,7 @@ const Message = () => {
                 onClose={() => setOpen(false)}
                 fullWidth
                 maxWidth="sm"
+                PaperProps={{ sx: { m: { xs: 1.5, sm: 4 }, width: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 64px)' } } }}
             >
                 <DialogTitle
                     sx={{
@@ -58,25 +63,26 @@ const Message = () => {
                         </Button>
                     )}
                 </DialogTitle>
-                <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: { xs: 'auto', md: 500 } }}>
+                <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, px: { xs: 2, sm: 3 } }}>
                     <TextField
                         label={messageTranslations.name}
                         size="small"
                         fullWidth
                         sx={{ mt: 1 }}
                         InputLabelProps={{ style: { fontSize: '0.8rem' } }}
-                        {...register('name', { required: 'Ad zorunludur' })}
+                        {...register('name', { required: t('Ad zorunludur', 'Name is required') })}
                         error={!!errors.name}
                         helperText={errors.name?.message}
                     />
                     <TextField
                         label={messageTranslations.email}
+                        type="email"
                         size="small"
                         fullWidth
                         InputLabelProps={{ style: { fontSize: '0.8rem' } }}
                         {...register('email', {
-                            required: 'E-posta zorunludur',
-                            pattern: { value: /^\S+@\S+$/i, message: 'Geçerli bir e-posta girin' }
+                            required: t('E-posta zorunludur', 'Email is required'),
+                            pattern: { value: /^\S+@\S+$/i, message: t('Geçerli bir e-posta girin', 'Enter a valid email') }
                         })}
                         error={!!errors.email}
                         helperText={errors.email?.message}
@@ -87,7 +93,7 @@ const Message = () => {
                         rows={4}
                         fullWidth
                         InputLabelProps={{ style: { fontSize: '0.8rem' } }}
-                        {...register('message', { required: 'Mesaj zorunludur' })}
+                        {...register('message', { required: t('Mesaj zorunludur', 'Message is required') })}
                         error={!!errors.message}
                         helperText={errors.message?.message}
                     />
@@ -104,6 +110,7 @@ const Message = () => {
                         variant="contained"
                         endIcon={<SendIcon />}
                         onClick={handleSubmit(onSubmit)}
+                        disabled={loading}
                         sx={{ backgroundColor: '#E92577', fontFamily: 'Inter', fontSize: { xs: '0.7rem', md: '0.875rem' }, '&:hover': { backgroundColor: '#c41e66' } }}
                     >
                         {loading ? messageTranslations.sending : messageTranslations.send}

@@ -12,7 +12,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { tr, enUS } from 'date-fns/locale';
 
 const MessageHistory = () => {
-    const { messages, historyOpen, setHistoryOpen, setOpen } = useMessage();
+    const { messages, historyOpen, setHistoryOpen } = useMessage();
     const { language, messageTranslations } = useLanguage();
 
     return (
@@ -20,10 +20,10 @@ const MessageHistory = () => {
             <DialogTitle sx={{ fontFamily: 'Inter', fontSize: { xs: 14, md: 16 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 {messageTranslations.previous}
             </DialogTitle>
-            <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: { xs: 'auto', md: 500 } }}>
+            <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, overflowWrap: 'anywhere' }}>
                 {messages.length === 0 ? (
                     <Typography sx={{ fontFamily: 'Inter', fontSize: '0.85rem', color: '#777777', textAlign: 'center', py: 4 }}>
-                        Henüz mesaj gönderilmedi.
+                        {language === 'en' ? 'No messages sent yet.' : 'Henüz mesaj gönderilmedi.'}
                     </Typography>
                 ) : (
                     messages.map((msg, index) => (
@@ -58,7 +58,7 @@ const MessageHistory = () => {
                     startIcon={<CloseIcon />}
                     sx={{ color: '#777777', fontFamily: 'Inter', fontSize: { xs: '0.7rem', md: '0.875rem' }, '&:hover': { backgroundColor: 'transparent' } }}
                 >
-                    Kapat
+                    {language === 'en' ? 'Close' : 'Kapat'}
                 </Button>
             </DialogActions>
         </Dialog>
